@@ -3,14 +3,54 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>せなくまラン 🍟</title>
+    <title>せなくまラン クリスマス 🎄</title>
     <style>
+      /* 窓の形がゲーム（16:9）とちがうと、まわりに余白ができる。そこにも飾りを置く。
+         背景なので、余白をタップしてもじゃまをしない。絵は tools/xmas/margins.mjs で作る */
+      :root {
+        --h: 100vh;
+        --sky: linear-gradient(#0a1238, #24407f 60%, #5b74b4);
+        --deco: var(--sky);
+      }
+      @supports (height: 100dvh) {
+        :root {
+          --h: 100dvh;
+        }
+      }
+      /* 横長の窓は左右が余る。余白のはば（窓の半分 - ゲーム画面の半分）に合わせる */
+      @media (min-aspect-ratio: 16/9) {
+        :root {
+          --deco:
+            url(assets/xmas/margin_side.webp) 0 0 / calc(50% - 0.8889 * var(--h)) auto repeat-y,
+            url(assets/xmas/margin_side.webp) 100% 0 / calc(50% - 0.8889 * var(--h)) auto repeat-y,
+            var(--sky);
+        }
+      }
+      /* 縦長の窓は上下が余る。余白の高さに合わせて、横はばいっぱいまで大きくする */
+      @media (max-aspect-ratio: 16/9) {
+        :root {
+          --deco:
+            url(assets/xmas/margin_top.webp) 50% 0 / auto min(45.64vw, 50% - 28.125vw) repeat-x,
+            url(assets/xmas/margin_bottom.webp) 50% 100% / auto min(45.13vw, 50% - 28.125vw) repeat-x,
+            var(--sky);
+        }
+      }
+      /* スマホの縦持ちでは もっと余るので、サンタのそりも飛ばす */
+      @media (max-aspect-ratio: 3/5) {
+        :root {
+          --deco:
+            url(assets/xmas/sleigh1.png) 50% calc(25% + 2vw) / auto min(20vw, 50% - 70vw) no-repeat,
+            url(assets/xmas/margin_top.webp) 50% 0 / 100% auto repeat-x,
+            url(assets/xmas/margin_bottom.webp) 50% 100% / 100% auto repeat-x,
+            var(--sky);
+        }
+      }
       html,
       body {
         margin: 0;
         padding: 0;
         height: 100%;
-        background: #ffeef5;
+        background: #0a1238;
         overflow: hidden;
         /* 連打やスワイプでページが動いたり、長押しで選択メニューが出たりしないように */
         touch-action: none;
@@ -19,6 +59,12 @@
         user-select: none;
         -webkit-touch-callout: none;
         -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        background: var(--deco);
+      }
+      :fullscreen {
+        background: var(--deco);
       }
       /* 中央寄せは Phaser(autoCenter) が行う。ここでも flex で寄せると二重に効いて中央からずれる */
       #game {
@@ -31,11 +77,16 @@
         position: fixed;
         left: 0;
         right: 0;
-        bottom: 14%;
-        margin: 0;
+        /* ゲーム画面のすぐ下 */
+        top: calc(50% + 28.125vw + 10px);
+        width: fit-content;
+        margin: 0 auto;
+        padding: 3px 16px;
+        border-radius: 18px;
+        background: rgba(10, 18, 56, 0.62);
         text-align: center;
-        font: 700 15px/1.9 "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
-        color: #c06a7a;
+        font: 700 min(15px, 3.9vw)/1.8 "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+        color: #ffffff;
         pointer-events: none;
       }
       @media (orientation: portrait) and (max-width: 640px) {
@@ -47,11 +98,11 @@
         border-radius: 8px;
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-DPw9NUN1.js"></script>
+    <script type="module" crossorigin src="./assets/index-BOQ4uhXE.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-C3tXm4BW.css">
   </head>
   <body>
     <div id="game"></div>
-    <p id="rotate-hint">📱 よこむきにすると 大きく あそべるよ<br />がめんの どこを タップしても ジャンプできるよ</p>
+    <p id="rotate-hint">🎄 よこむきにすると 大きく あそべるよ 🎄<br />がめんの どこを タップしても ジャンプできるよ</p>
   </body>
 </html>
