@@ -3,12 +3,14 @@
  * ポータルの音。曲も効果音も WebAudio でその場で作る（音声ファイルは使わない）。
  * 「音を消す」の設定は3つのゲームと同じ場所に保存するので、どこかで消せば全部で消える。
  */
-import { playBell, playSleigh } from './music.js';
+import { playBell, playSleigh } from './music.js?v=72cc3936';
+import { watchKey } from './ornaments.js?v=72cc3936';
 
 const MUTE_KEY = 'senakuma:muted';
 
 /** @type {AudioContext | null} */
 let ctx = null;
+const kept = watchKey(MUTE_KEY);
 let muted = false;
 try {
   muted = localStorage.getItem(MUTE_KEY) === '1';
@@ -49,6 +51,13 @@ export function setMuted(v) {
   } catch {
     // 保存できなくても、このページの中では効く
   }
+  kept.wrote();
+}
+
+/** ほかのゲームや 別のタブで「音を消す」が変わっていたら、それに合わせる */
+export function syncMuted() {
+  const v = kept.news();
+  if (v !== null) muted = v === '1';
 }
 
 /** ベルを順に鳴らす @param {readonly number[]} hz @param {{ gap?: number, vol?: number, dur?: number }} [opt] */

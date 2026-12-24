@@ -49,8 +49,8 @@
         background: #c02a38; border: 2px solid var(--gold); border-radius: 999px; padding: 4px 14px;
         font-size: 16px; font-weight: 800; box-shadow: 0 3px 0 #6d101c; z-index: 20; pointer-events: none;
       }
-      /* せまい画面（たて向きのスマホ）では、操作の説明を 札の下へ */
-      @media (max-width: 560px) {
+      /* せまい画面（スマホ）では、操作の説明が 札に重ならないように、札の下へ */
+      @media (max-width: 760px) {
         #hint { left: max(12px, env(safe-area-inset-left)); transform: none; top: calc(max(12px, env(safe-area-inset-top)) + 96px); font-size: min(12.5px, 2.95vw); padding: 7px 10px; max-width: calc(100vw - 84px); }
       }
       #hunt.pop { animation: chippop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1); }
@@ -161,10 +161,10 @@
       #title.off { opacity: 0; pointer-events: none; }
       #title h1 { position: absolute; top: 5vh; margin: 0; font-size: clamp(34px, 7vw, 64px); font-weight: 800; color: #fffdf4; letter-spacing: 0.04em;
         text-shadow: -4px -4px 0 #b3202c, 4px -4px 0 #b3202c, -4px 4px 0 #b3202c, 4px 4px 0 #b3202c, 0 5px 0 #b3202c, 0 9px 0 #5e0d18; white-space: nowrap; }
-      #title .sub { position: absolute; top: calc(5vh + clamp(50px, 9vw, 84px)); font-size: clamp(13px, 2.4vw, 18px); font-weight: 800; padding: 4px 16px; border-radius: 999px; background: rgba(20, 74, 44, 0.86); border: 2px solid var(--gold); white-space: nowrap; }
-      #enter {
-        font-family: var(--font); font-size: 24px; font-weight: 800; color: #fff; border: none; border-radius: 999px;
-        padding: 16px 48px; background: linear-gradient(180deg, #2f9a57, #1b6a3e); box-shadow: 0 6px 0 #0d3f24, 0 0 0 3px #f4bd42, inset 0 2px 0 rgba(255,255,255,0.35);
+      #title .sub { position: absolute; top: calc(5vh + clamp(50px, 9vw, 84px)); font-size: min(3.7vw, clamp(13px, 2.4vw, 18px)); font-weight: 800; padding: 4px 16px; border-radius: 999px; background: rgba(20, 74, 44, 0.86); border: 2px solid var(--gold); white-space: nowrap; }
+      #enter, #failed button {
+        font-family: var(--font); font-size: min(24px, 6.4vw); font-weight: 800; color: #fff; border: none; border-radius: 999px;
+        padding: 16px min(48px, 10vw); white-space: nowrap; background: linear-gradient(180deg, #2f9a57, #1b6a3e); box-shadow: 0 6px 0 #0d3f24, 0 0 0 3px #f4bd42, inset 0 2px 0 rgba(255,255,255,0.35);
         cursor: pointer; touch-action: manipulation; min-width: 280px; position: relative;
       }
       /* ボタンに つもった雪 */
@@ -173,7 +173,11 @@
         background: radial-gradient(circle at 50% 0, #fff 0 11px, transparent 11.5px) 0 0 / 27px 17px repeat-x, linear-gradient(#fff 0 9px, transparent 9px);
       }
       #enter:disabled { filter: grayscale(0.6) brightness(0.85); cursor: wait; }
-      #enter:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #0d3f24, 0 0 0 3px #f4bd42, inset 0 2px 0 rgba(255,255,255,0.35); }
+      /* 読み込みに失敗したときは、「はいる」のかわりに やり直しのボタンを出す */
+      #failed, .failed #enter { display: none; }
+      .failed #failed { display: block; text-align: center; position: relative; z-index: 1; }
+      #failed p { width: fit-content; margin: 0 auto 14px; padding: 4px 16px; border-radius: 12px; background: rgba(122, 20, 32, 0.9); border: 2px solid var(--gold); font-size: 16px; font-weight: 800; }
+      #enter:active:not(:disabled), #failed button:active { transform: translateY(4px); box-shadow: 0 2px 0 #0d3f24, 0 0 0 3px #f4bd42, inset 0 2px 0 rgba(255,255,255,0.35); }
       #title .credit { margin-top: 14px; font-size: 12px; font-weight: 700; text-shadow: 0 0 4px #000, 0 0 6px #000; text-align: center; }
       #title .credit a { color: #fff3c4; }
       #titlechar { position: absolute; left: 50%; bottom: 120px; height: clamp(120px, 28vh, 220px); image-rendering: pixelated; transform: translateX(-120%); animation: bob 1.6s ease-in-out infinite; pointer-events: none; }
@@ -221,7 +225,11 @@
         .b0, .b1, .baubles i, #titlechar, #hunt.pop { animation: none; }
       }
     </style>
-    <script type="module" crossorigin src="./assets/index-x0YnHVQP.js"></script>
+    <script>
+      // ゲームの本体が読み込めなかったとき（電波が切れたときなど）に、だまって止まらず案内を出す
+      addEventListener('error', (e) => e.target instanceof HTMLScriptElement && document.documentElement.classList.add('failed'), true);
+    </script>
+    <script type="module" crossorigin src="./assets/index-B2m42wGo.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-B-Xw7f5V.css">
   </head>
   <body>
@@ -259,6 +267,10 @@
         <div class="sub" id="sub">〜 オーナメントを さがして ツリーに かざろう 〜</div>
         <img id="titlechar" src="assets/xmas/senakuma_front.png" alt="せなくま" />
         <button id="enter" disabled>よみこみちゅう…</button>
+        <div id="failed" role="alert">
+          <p>よみこみに しっぱいしました</p>
+          <button type="button" onclick="location.reload()">もういちど よみこむ</button>
+        </div>
         <div class="credit">非公式のファンメイド作品です。<a href="../">← ゲーム一覧へ</a></div>
       </div>
     </div>

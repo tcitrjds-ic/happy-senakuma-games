@@ -97,12 +97,51 @@
       canvas {
         border-radius: 8px;
       }
+      /* 読み込みに失敗したときだけ出す案内 */
+      #failed {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 0 20px;
+        background: #4a0f1c;
+        text-align: center;
+        font: 700 20px/1.6 "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+        color: #ffffff;
+      }
+      .failed #failed {
+        display: flex;
+      }
+      #failed p {
+        margin: 0;
+      }
+      #failed button {
+        padding: 14px 34px;
+        border: 3px solid #f4bd42;
+        border-radius: 99px;
+        background: #1b6a3e;
+        font: inherit;
+        color: #ffffff;
+        touch-action: manipulation;
+      }
     </style>
-    <script type="module" crossorigin src="./assets/index-BA7IRkkp.js"></script>
+    <script>
+      // ゲームの本体が読み込めなかったとき（電波が切れたときなど）に、だまって止まらず案内を出す
+      addEventListener('error', (e) => e.target instanceof HTMLScriptElement && document.documentElement.classList.add('failed'), true);
+    </script>
+    <script type="module" crossorigin src="./assets/index-CrM6A-d_.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-C3tXm4BW.css">
   </head>
   <body>
     <div id="game"></div>
     <p id="rotate-hint">🎄 よこむきにすると 大きく あそべるよ 🎄</p>
+    <div id="failed" role="alert">
+      <p>よみこみに しっぱいしました</p>
+      <button type="button" onclick="location.reload()">もういちど よみこむ</button>
+    </div>
   </body>
 </html>

@@ -5,7 +5,7 @@
  * 位置は、ツリーの絵の左上を (0, 0)、右下を (1, 1) とした割合で持つ。
  * 画面の大きさが変わっても、絵の同じところに飾られる。
  */
-import { readList, writeList } from './ornaments.js';
+import { readList, writeList } from './ornaments.js?v=72cc3936';
 
 /** ツリーの絵の大きさ（tools/xmas/portal.mjs が この大きさで描く） */
 export const TREE_W = 900;
@@ -94,7 +94,7 @@ export function lightSpots() {
 
 /** @typedef {{ id: string, x: number, y: number }} Hung 飾ったオーナメント1つ */
 
-const TREE_KEY = 'senakuma:xmas:tree';
+export const TREE_KEY = 'senakuma:xmas:tree';
 /** 飾れる数の上限（これ以上は、古いものから外れるのではなく、もう飾れない） */
 export const MAX_HUNG = 120;
 

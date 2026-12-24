@@ -1,10 +1,10 @@
 // @ts-check
 /** ページの上のほう: 鳴らせるオーナメント・カウントダウン・空をわたるソリ */
-import { countdown, remaining } from './calendar.js';
-import { midiToHz } from './carols.js';
-import { REDUCED, burst, burstAt, confetti, pick } from './fx.js';
-import { bells, shake } from './sound.js';
-import { art, el, make, ornImg, replay, toast } from './ui.js';
+import { countdown, remaining } from './calendar.js?v=72cc3936';
+import { midiToHz } from './carols.js?v=72cc3936';
+import { REDUCED, burst, burstAt, confetti, pick } from './fx.js?v=72cc3936';
+import { bells, shake } from './sound.js?v=72cc3936';
+import { art, el, make, ornImg, replay, toast } from './ui.js?v=72cc3936';
 
 // ---------------------------------------------------------------- 鳴らせるオーナメント（ドレミファソラシド）
 

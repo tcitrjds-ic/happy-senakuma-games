@@ -106,6 +106,36 @@ export function writeList(key, list, store = defaultStore()) {
   }
 }
 
+/**
+ * 保存してある値を、ほかのタブや ほかのゲームが書き換えたかを見はる。
+ * ブラウザの「もどる」で戻ったページは、開いたときの古い記録を持ったまま動きだす。気づかずに書くと、
+ * 新しい記録を古いもので消してしまうので、戻ってきたときに これで たしかめて読み直す。
+ * @param {string} key @param {Store | undefined} [store]
+ */
+export function watchKey(key, store = defaultStore()) {
+  const read = () => {
+    try {
+      return store?.getItem(key) ?? null;
+    } catch {
+      return null;
+    }
+  };
+  let seen = read();
+  return {
+    /** よそで書き換えられていたら その値。変わっていないときと、記録が消えただけのときは null（いま画面にあるものを残す） */
+    news() {
+      const now = read();
+      if (now === seen) return null;
+      seen = now;
+      return now;
+    },
+    /** 自分で書いたあとに呼ぶ。保存に失敗していたら前の値のままなので、つぎの news() で古い値を拾うこともない */
+    wrote() {
+      seen = read();
+    },
+  };
+}
+
 /** 見つけたオーナメントの id。知らない id は捨てる @param {Store} [store] @returns {Set<string>} */
 export function loadFound(store) {
   return new Set(readList(FOUND_KEY, store).filter((x) => typeof x === 'string' && BY_ID.has(x)).map(String));

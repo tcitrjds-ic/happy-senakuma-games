@@ -55,6 +55,8 @@ canvas.fx { z-index: 50; }
 
 /* ---------------------------------------------------------------- 見出しまわり */
 .hero { position: relative; max-width: 1120px; margin: 0 auto; padding: 118px 20px 6px; }
+/* はしの ベルが ゆれて画面の外へ出たときに、ページが横へ動かないようにする */
+@media (max-width: 1120px) { .hero { overflow-x: clip; } }
 .strings { position: absolute; top: 0; left: 50%; width: 100vw; height: 72px; transform: translateX(-50%); }
 .strings i { position: absolute; inset: 0; background: url(../assets/xmas/lights0.webp) 50% 0 / 480px 72px repeat-x; animation: blink var(--blink) steps(1) infinite; }
 .strings i + i { background-image: url(../assets/xmas/lights1.webp); animation-delay: calc(var(--blink) / -2); }
@@ -339,6 +341,10 @@ a.play:active { transform: translateY(4px); box-shadow: 0 1px 0 #0b4326; }
 @media (max-height: 500px) {
   .night .village { height: 104px; background-size: 433px 104px; }
   .night .hills { height: 150px; background-size: 615px 120px; }
+  /* 下にとどまる とびらの案内は、画面を おおわないように ひらたくする。右は 音のボタンの分を あける */
+  .note { bottom: 8px; min-height: 60px; padding: 6px 122px 6px 14px; gap: 10px; font-size: 13px; line-height: 1.4; }
+  .note img { width: 44px; height: 44px; }
+  .note h3 { font-size: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

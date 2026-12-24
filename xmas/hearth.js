@@ -1,10 +1,10 @@
 // @ts-check
 /** 暖炉のまわり: オルゴール・スノードーム・くつした・暖炉の火 */
-import { CAROLS, findCarol } from './carols.js';
-import { REDUCED, burst, burstAt, pick } from './fx.js';
-import { CarolPlayer } from './music.js';
-import { audio, bells, isMuted, setMuted, shake, tone } from './sound.js';
-import { art, el, make, ornImg, press, replay } from './ui.js';
+import { CAROLS, findCarol } from './carols.js?v=72cc3936';
+import { REDUCED, burst, burstAt, pick } from './fx.js?v=72cc3936';
+import { CarolPlayer } from './music.js?v=72cc3936';
+import { audio, bells, isMuted, setMuted, shake, tone } from './sound.js?v=72cc3936';
+import { art, el, make, ornImg, press, replay } from './ui.js?v=72cc3936';
 
 /** @type {readonly { id: import('./music.js').CarolStyle, name: string, volume: number }[]} */
 const STYLES = [

@@ -1,11 +1,11 @@
 // @ts-check
 /** 「きみの ツリー」。ゲームや とびらで見つけたオーナメントを、好きなところに飾る */
-import { midiToHz } from './carols.js';
-import { burst, burstAt, confetti, pick } from './fx.js';
-import { GAME_NAMES, ORNAMENTS, STAR_ID, loadFound, ornament, readList, writeList } from './ornaments.js';
-import { bells, tone } from './sound.js';
-import { MAX_HUNG, autoHang, isUntouched, lightSpots, loadTree, saveTree, snap } from './treebook.js';
-import { el, make, ornImg, press, replay, toast } from './ui.js';
+import { midiToHz } from './carols.js?v=72cc3936';
+import { burst, burstAt, confetti, pick } from './fx.js?v=72cc3936';
+import { GAME_NAMES, ORNAMENTS, STAR_ID, loadFound, ornament, readList, watchKey, writeList } from './ornaments.js?v=72cc3936';
+import { bells, tone } from './sound.js?v=72cc3936';
+import { MAX_HUNG, TREE_KEY, autoHang, isUntouched, lightSpots, loadTree, saveTree, snap } from './treebook.js?v=72cc3936';
+import { el, make, ornImg, press, replay, toast } from './ui.js?v=72cc3936';
 
 /** はじめから使える、無地の飾り */
 const BASICS = new Map([
@@ -33,8 +33,10 @@ export function tree() {
   const tip = el('treeTip');
   const star = el('topStar');
   let found = loadFound();
+  const kept = watchKey(TREE_KEY);
+  const load = () => loadTree((id) => BASICS.has(id) || ornament(id) !== undefined);
   /** 飾ってあるもの（あとのものほど手前） */
-  let hung = loadTree((id) => BASICS.has(id) || ornament(id) !== undefined);
+  let hung = load();
   /** @type {Hung[][]} 「もどす」のための、1つ前までのようす */
   const past = [];
   /** 'hand' = うごかす、'erase' = はずす、それ以外は飾る飾りの id @type {string} */
@@ -58,13 +60,18 @@ export function tree() {
     /** @type {HTMLButtonElement} */ (el('undo')).disabled = past.length === 0;
     /** @type {HTMLButtonElement} */ (el('clear')).disabled = hung.length === 0;
   };
-  /** 飾りつけを変えて、記録する @param {Hung[]} next */
+  /** いまの飾りつけを記録して、描き直す */
+  const keep = () => {
+    saveTree(hung);
+    kept.wrote();
+    draw();
+  };
+  /** 飾りつけを変える @param {Hung[]} next */
   const change = (next) => {
     past.push(hung);
     if (past.length > 60) past.shift();
     hung = next;
-    saveTree(hung);
-    draw();
+    keep();
   };
   /** 新しく飾ったものを ゆらす @param {number} count */
   const wiggle = (count) => [...hungBox.children].slice(-count).forEach((e) => replay(e, 'new'));
@@ -141,7 +148,8 @@ export function tree() {
       img.removeEventListener('pointercancel', up);
       if (!moved) return;
       justDragged = true;
-      if (u.type === 'pointercancel') {
+      // 運んでいるあいだに、別のタブの飾りつけに描き直されていたら、やめておく（i 番目が ちがう飾りを指す）
+      if (u.type === 'pointercancel' || !img.isConnected) {
         draw();
         return;
       }
@@ -267,8 +275,7 @@ export function tree() {
     const before = past.pop();
     if (!before) return;
     hung = before;
-    saveTree(hung);
-    draw();
+    keep();
     tone(390, 0.1, 'triangle', 0.06);
     tip.textContent = 'ひとつ まえに もどしたよ';
   });
@@ -298,8 +305,12 @@ export function tree() {
     }, i * 45));
   });
 
-  let mode = Number(readList(LIGHT_KEY)[0]);
-  if (!(mode in LIGHTS)) mode = 0;
+  const keptLight = watchKey(LIGHT_KEY);
+  const loadLight = () => {
+    const n = Number(readList(LIGHT_KEY)[0]);
+    return n in LIGHTS ? n : 0;
+  };
+  let mode = loadLight();
   const spots = lightSpots();
   const paintLights = () => {
     const { colors } = LIGHTS[mode];
@@ -314,6 +325,7 @@ export function tree() {
   el('light').addEventListener('click', () => {
     mode = (mode + 1) % LIGHTS.length;
     writeList(LIGHT_KEY, [mode]);
+    keptLight.wrote();
     paintLights();
     tip.textContent = `ひかりの いろ: ${LIGHTS[mode].name}`;
     tone(900, 0.08, 'triangle', 0.05);
@@ -343,6 +355,18 @@ export function tree() {
     refresh() {
       found = loadFound();
       shelves();
+    },
+    /** 別のタブや、このページから開いた先で 飾りつけが変わっていたら、新しいほうに合わせる */
+    sync() {
+      if (kept.news() !== null) {
+        hung = load();
+        past.length = 0; // 「もどす」で古い飾りつけに戻ると、よそで飾ったものが消えてしまう
+        draw();
+      }
+      if (keptLight.news() !== null) {
+        mode = loadLight();
+        paintLights();
+      }
     },
   };
 }

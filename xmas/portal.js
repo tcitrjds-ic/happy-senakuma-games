@@ -4,14 +4,14 @@
  * ゲームへのリンクは HTML に書いてあるので、ここが動かなくても遊びに行ける。
  * 記録（見つけたオーナメント・開けた とびら・ツリーの飾りつけ）は、見ている人の端末の中だけに保存する。
  */
-import { advent } from './advent.js';
-import { REDUCED, burstAt, snow } from './fx.js';
-import { hearth } from './hearth.js';
-import { chimes, clock, sleigh } from './hero.js';
-import { loadFound, ornamentsOf } from './ornaments.js';
-import { bells, isMuted, setMuted, shake } from './sound.js';
-import { tree } from './tree.js';
-import { el, make, ornImg, press, toast } from './ui.js';
+import { advent } from './advent.js?v=72cc3936';
+import { REDUCED, burstAt, snow } from './fx.js?v=72cc3936';
+import { hearth } from './hearth.js?v=72cc3936';
+import { chimes, clock, sleigh } from './hero.js?v=72cc3936';
+import { loadFound, ornamentsOf } from './ornaments.js?v=72cc3936';
+import { bells, isMuted, setMuted, shake, syncMuted } from './sound.js?v=72cc3936';
+import { tree } from './tree.js?v=72cc3936';
+import { el, make, ornImg, press, toast } from './ui.js?v=72cc3936';
 
 document.documentElement.classList.add('on');
 
@@ -55,10 +55,16 @@ const parts = {
       progress();
       mine.refresh();
     };
-    advent(refresh);
-    hearth(soundButton());
-    // ゲームから「もどる」で帰ってきたときや、別のタブで見つけたときに、ツリーと数字を新しくする
+    const doors = advent(refresh);
+    const paintSound = soundButton();
+    hearth(paintSound);
+    // ゲームから「もどる」で帰ってきたときや、別のタブで遊んだときに、画面を いまの記録に合わせる。
+    // 読み直さずに飾りつけを続けると、よそで飾ったものを 古い記録で消してしまう
     const back = () => {
+      syncMuted();
+      paintSound();
+      mine.sync();
+      doors.sync();
       const now = loadFound().size;
       if (now === count) return;
       if (now > count) toast(`オーナメントが ${now - count}こ ふえたよ！ ツリーに かざってね`, 5000);

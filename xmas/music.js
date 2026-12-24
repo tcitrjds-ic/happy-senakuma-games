@@ -3,7 +3,7 @@
  * クリスマスの曲を WebAudio でその場で演奏する。音声ファイルは使わない。
  * AudioContext は呼び出し側（各ゲームの audio.ts・ポータル）が持っているものを借りる。
  */
-import { CAROLS, findCarol, midiToHz, readCarol } from './carols.js';
+import { CAROLS, findCarol, midiToHz, readCarol } from './carols.js?v=72cc3936';
 
 /** 曲のあいだに あける拍数 */
 const GAP_BEATS = 3;
